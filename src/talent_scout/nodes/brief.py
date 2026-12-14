@@ -912,7 +912,11 @@ def _finalize_brief(
     is_fixture = bool(state.get("is_synthetic_fixture", False))
     actual_http = 0 if is_fixture else http_used
     simulated_http = http_used if is_fixture else 0
-    budget_limited = stop_reason in {"http_budget_exhausted", "fallback_budget_exhausted"}
+    budget_limited = stop_reason in {
+        "http_budget_exhausted",
+        "fallback_budget_exhausted",
+        "server_usage_cap_exhausted",
+    }
 
     if budget_limited:
         budget_msg = (

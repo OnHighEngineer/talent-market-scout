@@ -319,6 +319,8 @@ def _decide_filter_outcome(
     global_remaining = max(0, settings.max_http_requests_per_run - http_used)
     if state.get("fallback_round_failed") and not relevant:
         return True, "provider_error", None
+    if state.get("server_http_cap_exhausted"):
+        return True, "server_usage_cap_exhausted", None
     if global_remaining <= 0:
         return True, "http_budget_exhausted", None
 

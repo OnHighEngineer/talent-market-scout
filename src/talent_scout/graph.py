@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import uuid
 from collections.abc import Callable, Coroutine
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, TypeVar
@@ -14,7 +15,13 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.store.base import BaseStore
 from langgraph.store.memory import InMemoryStore
 
-from talent_scout.config import Settings, authorize_live_execution, redact_secrets
+from talent_scout.config import (
+    Settings,
+    SharedLiveUsageTracker,
+    authorize_live_execution,
+    get_shared_live_usage_tracker,
+    redact_secrets,
+)
 from talent_scout.llm import build_chat_model
 from talent_scout.nodes.aggregate import aggregate_metrics
 from talent_scout.nodes.analyze import analyze_batch_worker, analyze_batches
@@ -181,16 +188,23 @@ def build_graph(
     stop_after_retrieval: bool = False,
     parallel_batch_analysis: bool = False,
     allow_live_execution: bool | None = None,
-    live_access_token: str | None = None,
     fixture_mode: bool = False,
+    usage_tracker: SharedLiveUsageTracker | None = None,
 ):
     """Compile the eight-node TalentScout StateGraph (or 5-node retrieval slice when requested)."""
+    active_tracker = usage_tracker or get_shared_live_usage_tracker()
+    enforce_shared_cap = bool(
+        settings.is_shared_live_cap_enabled()
+        and not fixture_mode
+        and (settings.hosted_deployment or allow_live_execution is True or llm is None)
+    )
     hosted_block_reason: str | None = None
     if settings.hosted_deployment and not fixture_mode:
         ok_live, reason_live = authorize_live_execution(
             settings,
             confirm_live=bool(allow_live_execution),
-            access_token=live_access_token,
+            usage_tracker=active_tracker,
+            check_shared_cap=False,
         )
         if not ok_live:
             hosted_block_reason = redact_secrets(
@@ -243,25 +257,31 @@ def build_graph(
     runtime_checkpointer = checkpointer if checkpointer is not None else create_checkpointer()
     runtime_store = store if store is not None else create_store()
 
-    def _hosted_block_state(node_name: str, state: ScoutState) -> dict[str, Any]:
-        assert hosted_block_reason is not None
+    def _hosted_block_state(
+        node_name: str,
+        state: ScoutState,
+        reason: str,
+        *,
+        stop_reason: str = "hosted_live_disabled",
+    ) -> dict[str, Any]:
+        clean_reason = redact_secrets(reason, settings)
         result_obj = RetrievalResult(
             status="provider_error",
             parsed_request=state.get("parsed_request"),
             clarification_history=list(state.get("clarification_history") or []),
             filter_stats=FilterStats(),
-            stop_reason="hosted_live_disabled",
-            run_notes=[hosted_block_reason],
-            errors=[hosted_block_reason],
+            stop_reason=stop_reason,
+            run_notes=[clean_reason],
+            errors=[clean_reason],
         )
         return {
             "request_status": "incomplete_request",
-            "stop_reason": "hosted_live_disabled",
+            "stop_reason": stop_reason,
             "retrieval_result": result_obj,
             "provider_failure_fatal": True,
             "retrieved_postings": [],
-            "errors": [hosted_block_reason],
-            "run_notes": [hosted_block_reason],
+            "errors": [clean_reason],
+            "run_notes": [clean_reason],
             "executed_nodes": [node_name],
         }
 
@@ -271,14 +291,27 @@ def build_graph(
         store=None,
     ) -> dict[str, Any]:
         if hosted_block_reason is not None:
-            return _hosted_block_state("intake_and_assess", state)
+            return _hosted_block_state("intake_and_assess", state, hosted_block_reason)
+        if enforce_shared_cap:
+            raw_tid = ((config or {}).get("configurable") or {}).get("thread_id")
+            effective_tid = str(raw_tid).strip() if raw_tid else f"ephemeral-{uuid.uuid4().hex}"
+            ok_cap, cap_reason, _ = active_tracker.acquire_run_slot(
+                settings, thread_id=effective_tid
+            )
+            if not ok_cap:
+                return _hosted_block_state(
+                    "intake_and_assess",
+                    state,
+                    cap_reason or "Shared server-wide live research limit reached.",
+                    stop_reason="server_usage_cap_exhausted",
+                )
         return intake_and_assess(
             state, llm=runtime_llm, settings=settings, config=config, store=store
         )
 
     def _plan_node(state: ScoutState) -> dict[str, Any]:
         if hosted_block_reason is not None:
-            return _hosted_block_state("plan_search", state)
+            return _hosted_block_state("plan_search", state, hosted_block_reason)
         return plan_search(state, llm=runtime_llm, settings=settings)
 
     builder = StateGraph(ScoutState)
@@ -298,8 +331,8 @@ def build_graph(
             adzuna_client=runtime_adzuna,
             jsearch_client=runtime_jsearch,
             allow_live_execution=(hosted_block_reason is None and bool(allow_live_execution)),
-            live_access_token=live_access_token,
             fixture_mode=fixture_mode,
+            usage_tracker=active_tracker,
         ),
     )
     builder.add_node(

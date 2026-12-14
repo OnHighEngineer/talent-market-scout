@@ -9,7 +9,7 @@ from typing import Any, Literal
 from langchain_core.tools import BaseTool, tool
 
 from talent_scout.schemas import AdzunaSearchInput, HiringRequest, JobPosting, JobSearchInput, SearchPlan
-from talent_scout.tools.adzuna import AdzunaClient, HttpBudgetTracker
+from talent_scout.tools.adzuna import AdzunaClient, HttpBudgetExceededError, HttpBudgetTracker
 from talent_scout.tools.jsearch import JSearchClient, JSearchCreditTracker
 
 
@@ -48,9 +48,21 @@ class AdzunaProvider:
         provider_budget: HttpBudgetTracker,
         **_: Any,
     ) -> ProviderResponseBundle:
-        # AdzunaClient tracks a single budget instance; share a capped view bounded by both global and provider caps.
-        cap = min(global_budget.remaining(), provider_budget.remaining())
-        scoped = HttpBudgetTracker(max_requests=cap, used=0)
+        # Atomically enforce global (including shared server cap) and provider budgets before each HTTP attempt.
+        class _PairedHttpBudget:
+            def remaining(self) -> int:
+                return min(global_budget.remaining(), provider_budget.remaining())
+
+            def consume(self) -> int:
+                if provider_budget.remaining() <= 0:
+                    raise HttpBudgetExceededError(
+                        f"Provider HTTP budget exhausted ({provider_budget.used}/{provider_budget.max_requests})."
+                    )
+                global_budget.consume()
+                provider_budget.consume()
+                return global_budget.used
+
+        paired = _PairedHttpBudget()
         adz_in = AdzunaSearchInput(
             what=search_input.what,
             where=search_input.where,
@@ -59,12 +71,7 @@ class AdzunaProvider:
             results_per_page=search_input.results_per_page,
             max_days_old=search_input.max_days_old,
         )
-        res = self.client.search(adz_in, budget=scoped)
-        for _ in range(scoped.used):
-            if global_budget.remaining() > 0:
-                global_budget.consume()
-            if provider_budget.remaining() > 0:
-                provider_budget.consume()
+        res = self.client.search(adz_in, budget=paired)  # type: ignore[arg-type]
         return ProviderResponseBundle(
             provider="adzuna",
             postings=res.postings,

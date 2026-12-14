@@ -9,7 +9,8 @@ Anonymous visitors landing on the hosted app can run **Offline demo** (synthetic
 When `HOSTED_DEPLOYMENT=true` (or inside Streamlit Community Cloud `/mount/src` containers):
 
 - Both the Streamlit UI layer (`app.py`) and backend execution boundaries (`src/talent_scout/config.py`, `src/talent_scout/graph.py`, `src/talent_scout/nodes/search.py`, `src/talent_scout/ui_helpers.py`) lock **Live research** before any Gemini, Adzuna, or JSearch call runs.
-- Enabling hosted live API calls requires **both** `ALLOW_HOSTED_LIVE_RESEARCH = true` **and** a non-empty `LIVE_RESEARCH_ACCESS_TOKEN`, checked via constant-time `hmac.compare_digest` before execution.
+- Enabling hosted live API calls requires `ALLOW_HOSTED_LIVE_RESEARCH = true` alongside server-side API secrets (`GEMINI_API_KEY`, `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`). Reviewers do not enter an access token.
+- Whenever `HOSTED_DEPLOYMENT=true` (or `SERVER_LIVE_CAP_ENABLED=true` locally), a thread-safe in-process quota tracker (`SharedLiveUsageTracker`) enforces shared server-wide limits across all browser sessions (`SERVER_LIVE_MAX_RUNS=5`, `SERVER_LIVE_MAX_HTTP_REQUESTS=15`, rolling `SERVER_LIVE_WINDOW_HOURS=24`; `0` means process lifetime). Active paused HITL threads reuse their reserved run slot without double-counting.
 - Keep `.env` and `.streamlit/secrets.toml` out of Git (`.gitignore` excludes both).
 
 ## 2. Clean Local Verification Before Deploying
@@ -41,14 +42,18 @@ uv sync --locked --no-dev --no-editable
    - **Main file path:** `app.py`
    - **Advanced settings -> Python version:** Select **3.12** (matches `uv.lock` and `requires-python >= 3.11`).
    - **Dependencies:** Keep `pyproject.toml` and `uv.lock` together as the single dependency configuration (Community Cloud prioritizes `uv.lock` natively and warns against mixing `requirements.txt` alongside `uv.lock`).
-3. **Configure Secrets (Optional, Only If Allowing Operator-Gated Live Research):**
+3. **Configure Secrets (Optional, Only If Allowing Public Live Research):**
    - For an offline-only public demo, leave **Secrets** blank.
-   - To enable password-gated live research for authorized evaluators, paste TOML into **Advanced settings -> Secrets**:
+   - To let evaluators run live searches using your server-side credentials with a shared server-wide cap (no access token prompt), paste TOML into **Advanced settings -> Secrets**:
 
 ```toml
 HOSTED_DEPLOYMENT = true
 ALLOW_HOSTED_LIVE_RESEARCH = true
-LIVE_RESEARCH_ACCESS_TOKEN = "replace-with-strong-operator-passphrase"
+
+# Optional shared server-wide cap across all sessions (rolling 24h window; 0 = process lifetime)
+SERVER_LIVE_MAX_RUNS = 5
+SERVER_LIVE_MAX_HTTP_REQUESTS = 15
+SERVER_LIVE_WINDOW_HOURS = 24
 
 GEMINI_API_KEY = "your-gemini-api-key"
 GEMINI_MODEL = "gemini-3.5-flash-lite"
@@ -61,5 +66,5 @@ ADZUNA_APP_KEY = "your-adzuna-app-key"
 
 ## 4. Operational Limitations on Community Cloud
 
-- **RAM-scoped state:** LangGraph `InMemorySaver` checkpoints (multi-turn `interrupt()` / `Command(resume=...)` threads) and `InMemoryStore` cross-thread preferences reside in the app container's RAM. Both reset if Streamlit restarts or sleeps the container.
+- **RAM-scoped state:** LangGraph `InMemorySaver` checkpoints (multi-turn `interrupt()` / `Command(resume=...)` threads), `InMemoryStore` cross-thread preferences, and `SharedLiveUsageTracker` counters reside in the app container's RAM. All three reset if Streamlit restarts or sleeps the container.
 - **No external database:** Reports generated live or offline can be downloaded directly as Markdown and JSON during the session; historical persistence across container restarts is outside assessment scope.

@@ -17,7 +17,13 @@ from langchain_core.runnables import RunnableLambda
 from langgraph.types import Command
 
 import os
-from talent_scout.config import Settings, authorize_live_execution, load_settings, redact_secrets
+from talent_scout.config import (
+    Settings,
+    authorize_live_execution,
+    get_shared_live_usage_tracker,
+    load_settings,
+    redact_secrets,
+)
 from talent_scout.llm import build_chat_model
 from talent_scout.nodes.filtering import classify_posting_seniority_and_experience
 from talent_scout.nodes.intake import extract_request_seniority_and_experience
@@ -614,12 +620,6 @@ def main(
         action="store_true",
         help="Pause after search planning so you can approve, edit, or cancel before fetching jobs.",
     )
-    parser.add_argument(
-        "--live-token",
-        type=str,
-        default=None,
-        help="Operator access token required when executing live mode on hosted deployments.",
-    )
     parser.add_argument("--request", type=str, default=None, help="Natural-language hiring request.")
     parser.add_argument("--thread-id", type=str, default=None, help="LangGraph thread identifier.")
     parser.add_argument("--output-dir", type=str, default=None, help="Directory to export JSON and Markdown brief files.")
@@ -634,16 +634,24 @@ def main(
         return 2
 
     settings = load_settings(load_env_file=(args.mode == "live"))
+    thread_id = args.thread_id or f"cli-{uuid.uuid4().hex[:8]}"
+    usage_tracker = get_shared_live_usage_tracker()
     live_authorized = False
     if args.mode == "live":
         ok, err_msg = authorize_live_execution(
             settings,
             confirm_live=args.approve_live,
-            access_token=args.live_token,
+            thread_id=thread_id,
+            usage_tracker=usage_tracker,
         )
         if not ok:
             print(redact_secrets(err_msg or "Live execution blocked.", settings))
             return 2
+        if settings.is_shared_live_cap_enabled():
+            ok_slot, slot_err, _ = usage_tracker.acquire_run_slot(settings, thread_id=thread_id)
+            if not ok_slot:
+                print(redact_secrets(slot_err or "Live execution blocked.", settings))
+                return 2
         live_authorized = True
     if args.approve_plan:
         settings = settings.model_copy(update={"require_plan_approval": True})
@@ -671,15 +679,14 @@ def main(
         jsearch_client=disabled_jsearch,
         parallel_batch_analysis=run_settings.parallel_batch_analysis,
         allow_live_execution=live_authorized,
-        live_access_token=args.live_token if args.mode == "live" else None,
         fixture_mode=(args.mode == "fixture"),
+        usage_tracker=usage_tracker,
     )
 
     banner = "FIXTURE MODE (no live API calls)" if args.mode == "fixture" else "LIVE MODE (real Gemini + Adzuna)"
     print(f"=== TalentScout [{banner}] ===")
 
     raw_request = args.request or input_fn("Hiring request: ").strip()
-    thread_id = args.thread_id or f"cli-{uuid.uuid4().hex[:8]}"
     user_id = f"cli-user-{uuid.uuid4().hex[:8]}"
     config = {
         "configurable": {"thread_id": thread_id, "user_id": user_id},

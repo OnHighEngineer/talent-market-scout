@@ -409,9 +409,14 @@ class JSearchClient:
 
                 pages_this_attempt = min(effective_pages, credits_left_now)
                 try:
-                    credit_tracker.reserve(pages_this_attempt)
+                    # Check/consume global HTTP budget (and shared server cap) before consuming run credits.
+                    if credit_tracker.remaining() < pages_this_attempt:
+                        raise JSearchCreditExceededError(
+                            f"JSearch credit cap exhausted (reserved={credit_tracker.reserved}/{credit_tracker.max_credits})."
+                        )
                     global_budget.consume()
                     provider_budget.consume()
+                    credit_tracker.reserve(pages_this_attempt)
                 except (HttpBudgetExceededError, JSearchCreditExceededError) as exc:
                     return JSearchResponseBundle(
                         http_attempts_used=attempts_used,

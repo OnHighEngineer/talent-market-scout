@@ -107,6 +107,7 @@ class ScoutState(TypedDict, total=False):
     seen_cross_provider_keys: dict[str, str]
     filter_stats: FilterStats
     provider_failure_fatal: bool
+    server_http_cap_exhausted: bool
     stop_reason: str
     executed_nodes: Annotated[list[str], operator.add]
     run_notes: Annotated[list[str], operator.add]

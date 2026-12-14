@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
-import hmac
 import os
 import re
 import sys
-from collections.abc import Mapping
+import threading
+import time
+from collections import deque
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
 
@@ -158,7 +161,10 @@ class Settings(BaseModel):
 
     hosted_deployment: bool = False
     allow_hosted_live_research: bool = False
-    live_research_access_token: SecretStr | None = None
+    server_live_cap_enabled: bool = False
+    server_live_max_runs: int = Field(default=5, ge=1)
+    server_live_max_http_requests: int = Field(default=15, ge=1)
+    server_live_window_hours: int = Field(default=24, ge=0)
 
     @model_validator(mode="after")
     def _validate_provider_pairing(self) -> "Settings":
@@ -183,10 +189,14 @@ class Settings(BaseModel):
         )
 
     def is_hosted_live_enabled(self) -> bool:
-        """True if deployment permits live research (locally always allowed; hosted requires flag + token)."""
+        """True when deployment permits live research (local always allowed; hosted requires ALLOW_HOSTED_LIVE_RESEARCH)."""
         if not self.hosted_deployment:
             return True
-        return self.allow_hosted_live_research and self.live_research_access_token is not None
+        return self.allow_hosted_live_research
+
+    def is_shared_live_cap_enabled(self) -> bool:
+        """True when shared server-wide live limits apply (always enforced in hosted mode)."""
+        return bool(self.hosted_deployment or self.server_live_cap_enabled)
 
     def secret_values(self) -> list[str]:
         """Return non-empty raw secret strings for redaction only."""
@@ -196,7 +206,6 @@ class Settings(BaseModel):
             self.adzuna_app_id,
             self.adzuna_app_key,
             self.jsearch_api_key,
-            self.live_research_access_token,
         ):
             if field is not None:
                 val = (
@@ -209,43 +218,176 @@ class Settings(BaseModel):
         return values
 
 
-def verify_live_access_token(settings: Settings, access_token: str | None) -> bool:
-    """Verify operator access token in constant time without disclosing configured values."""
-    raw = settings.live_research_access_token
-    expected = (
-        (raw.get_secret_value() if isinstance(raw, SecretStr) else str(raw)).strip()
-        if raw is not None
-        else ""
-    )
-    provided = (access_token or "").strip()
-    if not expected or not provided:
-        return False
-    return hmac.compare_digest(provided, expected)
+class ServerUsageLimitError(RuntimeError):
+    """Raised when the shared server-wide live research quota is exhausted."""
+
+
+@dataclass(frozen=True)
+class ServerUsageSnapshot:
+    """Thread-safe snapshot of shared server-wide live usage within the active window."""
+
+    runs_used: int
+    runs_limit: int
+    runs_remaining: int
+    http_requests_used: int
+    http_requests_limit: int
+    http_requests_remaining: int
+    window_hours: int
+
+    @property
+    def runs_exhausted(self) -> bool:
+        return self.runs_remaining <= 0
+
+    @property
+    def http_exhausted(self) -> bool:
+        return self.http_requests_remaining <= 0
+
+
+class SharedLiveUsageTracker:
+    """Thread-safe in-process quota tracker shared across all server sessions."""
+
+    def __init__(self, *, clock: Callable[[], float] = time.time) -> None:
+        self._lock = threading.Lock()
+        self._clock = clock
+        self._run_events: dict[str, float] = {}
+        self._http_timestamps: deque[float] = deque()
+
+    def _prune_locked(self, now: float, window_hours: int) -> None:
+        if window_hours <= 0:
+            return
+        cutoff = now - (float(window_hours) * 3600.0)
+        expired_threads = [tid for tid, ts in self._run_events.items() if ts < cutoff]
+        for tid in expired_threads:
+            del self._run_events[tid]
+        while self._http_timestamps and self._http_timestamps[0] < cutoff:
+            self._http_timestamps.popleft()
+
+    def _snapshot_locked(self, settings: Settings) -> ServerUsageSnapshot:
+        runs_used = len(self._run_events)
+        http_used = len(self._http_timestamps)
+        runs_limit = int(settings.server_live_max_runs)
+        http_limit = int(settings.server_live_max_http_requests)
+        return ServerUsageSnapshot(
+            runs_used=runs_used,
+            runs_limit=runs_limit,
+            runs_remaining=max(0, runs_limit - runs_used),
+            http_requests_used=http_used,
+            http_requests_limit=http_limit,
+            http_requests_remaining=max(0, http_limit - http_used),
+            window_hours=int(settings.server_live_window_hours),
+        )
+
+    def _cap_error_for_snapshot(self, snap: ServerUsageSnapshot) -> str | None:
+        if snap.runs_exhausted:
+            return (
+                f"Shared server-wide live research limit reached ({snap.runs_used}/{snap.runs_limit} runs). "
+                "Use Offline demo or Saved reports."
+            )
+        if snap.http_exhausted:
+            return (
+                f"Shared server-wide outbound jobs API limit reached "
+                f"({snap.http_requests_used}/{snap.http_requests_limit} HTTP requests). "
+                "Use Offline demo or Saved reports."
+            )
+        return None
+
+    def snapshot(self, settings: Settings) -> ServerUsageSnapshot:
+        now = float(self._clock())
+        with self._lock:
+            self._prune_locked(now, settings.server_live_window_hours)
+            return self._snapshot_locked(settings)
+
+    def can_start_or_resume_run(
+        self,
+        settings: Settings,
+        *,
+        thread_id: str | None = None,
+    ) -> tuple[bool, str | None, ServerUsageSnapshot]:
+        """Non-mutating pre-flight check allowing already-admitted active threads to resume."""
+        now = float(self._clock())
+        clean_tid = (thread_id or "").strip()
+        with self._lock:
+            self._prune_locked(now, settings.server_live_window_hours)
+            snap = self._snapshot_locked(settings)
+            if clean_tid and clean_tid in self._run_events:
+                return True, None, snap
+            err = self._cap_error_for_snapshot(snap)
+            return (err is None), err, snap
+
+    def acquire_run_slot(
+        self,
+        settings: Settings,
+        *,
+        thread_id: str,
+    ) -> tuple[bool, str | None, ServerUsageSnapshot]:
+        """Atomically reserve one shared run slot (idempotent for an active thread_id)."""
+        clean_tid = thread_id.strip()
+        if not clean_tid:
+            raise ValueError("acquire_run_slot requires a non-empty thread_id.")
+        now = float(self._clock())
+        with self._lock:
+            self._prune_locked(now, settings.server_live_window_hours)
+            if clean_tid in self._run_events:
+                return True, None, self._snapshot_locked(settings)
+            snap = self._snapshot_locked(settings)
+            err = self._cap_error_for_snapshot(snap)
+            if err is not None:
+                return False, err, snap
+            self._run_events[clean_tid] = now
+            return True, None, self._snapshot_locked(settings)
+
+    def remaining_http_requests(self, settings: Settings) -> int:
+        now = float(self._clock())
+        with self._lock:
+            self._prune_locked(now, settings.server_live_window_hours)
+            return max(0, int(settings.server_live_max_http_requests) - len(self._http_timestamps))
+
+    def consume_http_request(self, settings: Settings) -> int:
+        now = float(self._clock())
+        with self._lock:
+            self._prune_locked(now, settings.server_live_window_hours)
+            limit = int(settings.server_live_max_http_requests)
+            used = len(self._http_timestamps)
+            if used >= limit:
+                raise ServerUsageLimitError(
+                    f"Shared server-wide outbound HTTP cap exhausted ({used}/{limit})."
+                )
+            self._http_timestamps.append(now)
+            return max(0, limit - len(self._http_timestamps))
+
+    def reset(self) -> None:
+        with self._lock:
+            self._run_events.clear()
+            self._http_timestamps.clear()
+
+
+_SHARED_LIVE_USAGE_TRACKER = SharedLiveUsageTracker()
+
+
+def get_shared_live_usage_tracker() -> SharedLiveUsageTracker:
+    """Return process-wide shared live usage tracker across server sessions."""
+    return _SHARED_LIVE_USAGE_TRACKER
+
+
+def reset_shared_live_usage_tracker() -> None:
+    """Reset the process-wide shared live usage tracker (intended for isolated test suites)."""
+    _SHARED_LIVE_USAGE_TRACKER.reset()
 
 
 def authorize_live_execution(
     settings: Settings,
     *,
     confirm_live: bool,
-    access_token: str | None = None,
+    thread_id: str | None = None,
+    usage_tracker: SharedLiveUsageTracker | None = None,
+    check_shared_cap: bool = True,
 ) -> tuple[bool, str | None]:
-    """Enforce hosted live-research locks, operator access control, explicit approval, and credentials."""
-    if settings.hosted_deployment:
-        if not settings.allow_hosted_live_research:
-            return (
-                False,
-                "Hosted live research is disabled on this deployment; use Offline demo or Saved reports.",
-            )
-        if settings.live_research_access_token is None:
-            return (
-                False,
-                "Hosted live research is locked because LIVE_RESEARCH_ACCESS_TOKEN is not configured.",
-            )
-        if not verify_live_access_token(settings, access_token):
-            return (
-                False,
-                "Valid operator access token required to execute live research on this hosted deployment.",
-            )
+    """Enforce hosted live-research flags, explicit approval, credentials, and shared server quota."""
+    if settings.hosted_deployment and not settings.allow_hosted_live_research:
+        return (
+            False,
+            "Hosted live research is disabled on this deployment; use Offline demo or Saved reports.",
+        )
 
     if not confirm_live:
         return (
@@ -267,6 +409,13 @@ def authorize_live_execution(
             + ", ".join(missing)
             + ".",
         )
+
+    if check_shared_cap and settings.is_shared_live_cap_enabled():
+        tracker = usage_tracker or get_shared_live_usage_tracker()
+        ok_cap, cap_err, _ = tracker.can_start_or_resume_run(settings, thread_id=thread_id)
+        if not ok_cap:
+            return False, cap_err
+
     return True, None
 
 
@@ -335,8 +484,17 @@ def load_settings(
     allow_hosted_live = _bool_setting(
         "ALLOW_HOSTED_LIVE_RESEARCH", False, use_streamlit_secrets=allow_secrets
     )
-    live_access_token = _clean_secret(
-        _setting_raw("LIVE_RESEARCH_ACCESS_TOKEN", use_streamlit_secrets=allow_secrets)
+    server_cap_enabled = _bool_setting(
+        "SERVER_LIVE_CAP_ENABLED", hosted_deployment, use_streamlit_secrets=allow_secrets
+    )
+    server_max_runs = _int_setting(
+        "SERVER_LIVE_MAX_RUNS", 5, use_streamlit_secrets=allow_secrets
+    )
+    server_max_http = _int_setting(
+        "SERVER_LIVE_MAX_HTTP_REQUESTS", 15, use_streamlit_secrets=allow_secrets
+    )
+    server_window_hours = _int_setting(
+        "SERVER_LIVE_WINDOW_HOURS", 24, use_streamlit_secrets=allow_secrets
     )
 
     return Settings(
@@ -404,7 +562,10 @@ def load_settings(
         ),
         hosted_deployment=hosted_deployment,
         allow_hosted_live_research=allow_hosted_live,
-        live_research_access_token=live_access_token,
+        server_live_cap_enabled=server_cap_enabled,
+        server_live_max_runs=server_max_runs,
+        server_live_max_http_requests=server_max_http,
+        server_live_window_hours=server_window_hours,
     )
 
 

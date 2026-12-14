@@ -10,7 +10,13 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 from langgraph.graph import END
 from langgraph.types import interrupt
 
-from talent_scout.config import Settings, authorize_live_execution, redact_secrets
+from talent_scout.config import (
+    Settings,
+    SharedLiveUsageTracker,
+    authorize_live_execution,
+    get_shared_live_usage_tracker,
+    redact_secrets,
+)
 from talent_scout.nodes.filtering import (
     _has_discipline_or_seniority_conflict,
     is_compatible_title_variant,
@@ -327,8 +333,8 @@ def execute_search(
     adzuna_client: AdzunaClient,
     jsearch_client: JSearchClient | None = None,
     allow_live_execution: bool | None = None,
-    live_access_token: str | None = None,
     fixture_mode: bool = False,
+    usage_tracker: SharedLiveUsageTracker | None = None,
 ) -> dict[str, Any]:
     """Use bound Gemini tool calling and route deterministically across primary/fallback providers."""
     plan = state.get("search_plan")
@@ -341,7 +347,7 @@ def execute_search(
         ok_live, reason_live = authorize_live_execution(
             settings,
             confirm_live=bool(allow_live_execution),
-            access_token=live_access_token,
+            check_shared_cap=False,
         )
         if not ok_live:
             reason = redact_secrets(
@@ -369,7 +375,26 @@ def execute_search(
     )
 
     used_before = int(state.get("http_requests_used") or 0)
-    global_budget = HttpBudgetTracker(max_requests=settings.max_http_requests_per_run, used=used_before)
+    enforce_shared_http = bool(
+        settings.is_shared_live_cap_enabled()
+        and not is_verified_fixture
+        and (settings.hosted_deployment or allow_live_execution is True)
+    )
+    active_tracker = usage_tracker or get_shared_live_usage_tracker()
+    global_budget = HttpBudgetTracker(
+        max_requests=settings.max_http_requests_per_run,
+        used=used_before,
+        shared_remaining_fn=(
+            (lambda: active_tracker.remaining_http_requests(settings))
+            if enforce_shared_http
+            else None
+        ),
+        on_before_consume=(
+            (lambda: active_tracker.consume_http_request(settings))
+            if enforce_shared_http
+            else None
+        ),
+    )
 
     http_by_prov: dict[str, int] = {
         str(k): int(v) for k, v in (state.get("http_requests_by_provider") or {}).items()
@@ -429,15 +454,19 @@ def execute_search(
         and credit_tracker.remaining() > 0
     )
     if active_exhausted:
+        note = (
+            "Skipped execute_search because the shared server-wide outbound HTTP limit is exhausted."
+            if global_budget.shared_exhausted
+            else f"Skipped execute_search on '{active_provider}' because HTTP/credit budget is exhausted."
+        )
         return {
             "retrieved_postings": [],
             "active_provider": active_provider,
             "fallback_available": can_fallback_after,
             "primary_round_failed": False,
             "fallback_round_failed": False,
-            "run_notes": [
-                f"Skipped execute_search on '{active_provider}' because HTTP/credit budget is exhausted."
-            ],
+            "server_http_cap_exhausted": bool(global_budget.shared_exhausted),
+            "run_notes": [note],
             "executed_nodes": ["execute_search"],
         }
 
@@ -634,6 +663,10 @@ def execute_search(
         "attempted_queries": attempted_queries,
         "search_attempts": prior_attempts + new_records,
         "provider_failure_fatal": effective_fatal,
+        "server_http_cap_exhausted": bool(
+            global_budget.shared_exhausted
+            or (enforce_shared_http and global_budget.remaining() <= 0 and active_tracker.remaining_http_requests(settings) <= 0)
+        ),
         "run_notes": [
             f"Search round {round_index} ({active_provider}): {len(collected)} raw posting(s), "
             f"HTTP used {global_budget.used}/{settings.max_http_requests_per_run}."

@@ -17,7 +17,7 @@ from talent_scout.charts import (
     build_seniority_bar_chart,
     build_skills_bar_chart,
 )
-from talent_scout.config import Settings, verify_live_access_token
+from talent_scout.config import Settings
 from talent_scout.memory import format_experience_bounds_label
 from talent_scout.schemas import MarketBrief
 from talent_scout.ui_helpers import (
@@ -37,6 +37,7 @@ from talent_scout.ui_helpers import (
     execute_research_action,
     format_optional_money,
     get_export_payloads,
+    get_server_usage_snapshot,
     get_session_preferences,
     load_saved_samples,
     save_session_preferences_action,
@@ -492,12 +493,26 @@ def _render_sidebar(settings: Settings) -> str:
                 f"Max postings/batch: `{settings.batch_size}`"
             )
             hosted_lbl = "Yes" if settings.hosted_deployment else "No"
-            live_gate_lbl = (
-                "Enabled (operator token locked)"
-                if (settings.hosted_deployment and settings.is_hosted_live_enabled())
-                else ("Disabled in hosted mode" if settings.hosted_deployment else "Local (.env / env)")
-            )
+            if settings.hosted_deployment and settings.is_hosted_live_enabled():
+                live_gate_lbl = "Public live enabled (shared server cap)"
+            elif settings.hosted_deployment:
+                live_gate_lbl = "Disabled in hosted mode"
+            elif settings.is_shared_live_cap_enabled():
+                live_gate_lbl = "Local (.env / shared server cap)"
+            else:
+                live_gate_lbl = "Local (.env / env)"
             st.caption(f"Hosted deployment: `{hosted_lbl}` | Live policy: `{live_gate_lbl}`")
+            if settings.is_shared_live_cap_enabled():
+                usage_snap = get_server_usage_snapshot(settings)
+                win_lbl = (
+                    f"{usage_snap.window_hours}h window"
+                    if usage_snap.window_hours > 0
+                    else "process lifetime"
+                )
+                st.caption(
+                    f"Server live quota: `{usage_snap.runs_used}/{usage_snap.runs_limit}` runs | "
+                    f"`{usage_snap.http_requests_used}/{usage_snap.http_requests_limit}` HTTP requests ({win_lbl})"
+                )
             ready, missing = check_live_readiness(settings)
             if ready:
                 st.caption("Live credentials: Configured in `.env` / deployment secrets.")
@@ -1092,7 +1107,6 @@ def _handle_submission(
     mode: str,
     confirm_live: bool,
     requested_seniority: str | None = None,
-    access_token: str | None = None,
 ) -> None:
     status = str(st.session_state.get("execution_status") or "idle")
     is_clarifying = status == "awaiting_clarification"
@@ -1123,7 +1137,6 @@ def _handle_submission(
                     raw_request=prompt,
                     requested_seniority=requested_seniority,
                     confirm_live=confirm_live,
-                    access_token=access_token,
                     on_progress=_update_progress,
                 )
 
@@ -1170,7 +1183,6 @@ def main() -> None:
     is_plan_approval = cur_exec_status == "awaiting_plan_approval"
     confirm_live = False
     composer_disabled = False
-    live_access_token_val: str | None = None
     if mode == MODE_LIVE_RESEARCH:
         ready, missing = check_live_readiness(settings)
         if settings.hosted_deployment and not settings.is_hosted_live_enabled():
@@ -1197,35 +1209,44 @@ def main() -> None:
             confirm_live = True
             st.caption("Resuming active approved live research thread.")
         else:
-            token_ok = True
-            if settings.hosted_deployment:
-                entered_tok = st.text_input(
-                    "Operator access token",
-                    type="password",
-                    key="live_access_token_in",
-                    help="Required in hosted deployments to authorize outbound API calls.",
+            cap_exhausted = False
+            if settings.is_shared_live_cap_enabled():
+                usage_snap = get_server_usage_snapshot(settings)
+                win_lbl = (
+                    f"rolling {usage_snap.window_hours}h window"
+                    if usage_snap.window_hours > 0
+                    else "server uptime"
                 )
-                live_access_token_val = entered_tok
-                token_ok = verify_live_access_token(settings, entered_tok)
-                if entered_tok and not token_ok:
-                    st.caption("Access token did not match.")
-            nonce = int(st.session_state.get("live_approval_nonce") or 0)
-            if settings.is_jsearch_fallback_ready():
-                approval_label = (
-                    f"Approve real external Gemini, Adzuna (up to {settings.adzuna_max_http_requests_per_run} HTTP), "
-                    f"and JSearch fallback (up to {settings.jsearch_max_http_requests_per_run} HTTP / "
-                    f"{settings.jsearch_max_credits_per_run} credits; global max {settings.max_http_requests_per_run} HTTP) calls."
+                st.caption(
+                    f"Shared server live quota: {usage_snap.runs_used}/{usage_snap.runs_limit} runs · "
+                    f"{usage_snap.http_requests_used}/{usage_snap.http_requests_limit} jobs HTTP calls ({win_lbl})."
                 )
+                if usage_snap.runs_exhausted or usage_snap.http_exhausted:
+                    cap_exhausted = True
+                    st.warning(
+                        "Shared server live research limit reached. Switch to **Offline demo** or open "
+                        "**Saved reports** in the sidebar to continue without API usage."
+                    )
+            if cap_exhausted:
+                composer_disabled = True
             else:
-                approval_label = (
-                    f"Approve real external Gemini and Adzuna calls "
-                    f"(global max {settings.max_http_requests_per_run} HTTP requests) for this search."
+                nonce = int(st.session_state.get("live_approval_nonce") or 0)
+                if settings.is_jsearch_fallback_ready():
+                    approval_label = (
+                        f"Approve real external Gemini, Adzuna (up to {settings.adzuna_max_http_requests_per_run} HTTP), "
+                        f"and JSearch fallback (up to {settings.jsearch_max_http_requests_per_run} HTTP / "
+                        f"{settings.jsearch_max_credits_per_run} credits; global max {settings.max_http_requests_per_run} HTTP) calls."
+                    )
+                else:
+                    approval_label = (
+                        f"Approve real external Gemini and Adzuna calls "
+                        f"(global max {settings.max_http_requests_per_run} HTTP requests) for this search."
+                    )
+                confirm_live = st.checkbox(
+                    approval_label,
+                    key=f"live_confirm_{nonce}",
                 )
-            confirm_live = st.checkbox(
-                approval_label,
-                key=f"live_confirm_{nonce}",
-            )
-            composer_disabled = (not confirm_live) or (not token_ok)
+                composer_disabled = not confirm_live
 
     messages: list[dict[str, Any]] = list(st.session_state.get("chat_messages") or [])
     triggered_example: str | None = None
@@ -1494,7 +1515,6 @@ def main() -> None:
             mode=mode,
             confirm_live=confirm_live,
             requested_seniority=selected_seniority,
-            access_token=live_access_token_val,
         )
 
 

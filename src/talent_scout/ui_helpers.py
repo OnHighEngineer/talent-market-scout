@@ -20,11 +20,13 @@ from langgraph.types import Command
 
 from talent_scout.cli import _build_runtime_for_mode
 from talent_scout.config import (
+    ServerUsageSnapshot,
     Settings,
+    SharedLiveUsageTracker,
     authorize_live_execution,
+    get_shared_live_usage_tracker,
     load_settings,
     redact_secrets,
-    verify_live_access_token,
 )
 from talent_scout.graph import (
     build_graph,
@@ -468,7 +470,16 @@ def clear_session_preferences_action(session_state: MutableMapping[str, Any]) ->
 
 def _clear_live_auth(session_state: MutableMapping[str, Any]) -> None:
     session_state["_live_thread_authorized"] = False
-    session_state["live_access_token"] = None
+
+
+def get_server_usage_snapshot(
+    settings: Settings,
+    *,
+    usage_tracker: SharedLiveUsageTracker | None = None,
+) -> ServerUsageSnapshot:
+    """Return a thread-safe snapshot of shared server-wide live usage."""
+    tracker = usage_tracker or get_shared_live_usage_tracker()
+    return tracker.snapshot(settings)
 
 
 def sync_preference_widgets_from_store(session_state: MutableMapping[str, Any]) -> None:
@@ -695,7 +706,7 @@ def _get_or_compile_graph(
     settings: Settings,
     graph_factory: Callable[..., Any] | None = None,
     allow_live_execution: bool = False,
-    live_access_token: str | None = None,
+    usage_tracker: SharedLiveUsageTracker | None = None,
 ) -> tuple[Any, ObservabilityLLMProxy | None]:
     compiled_map: dict[str, Any] = session_state["compiled_graphs"]
     proxies: dict[str, ObservabilityLLMProxy] = session_state["llm_proxies"]
@@ -770,8 +781,8 @@ def _get_or_compile_graph(
             stop_after_retrieval=False,
             parallel_batch_analysis=run_settings.parallel_batch_analysis,
             allow_live_execution=True,
-            live_access_token=live_access_token,
             fixture_mode=False,
+            usage_tracker=usage_tracker,
         )
         return compiled, proxy
 
@@ -1150,10 +1161,10 @@ def execute_research_action(
     raw_request: str,
     requested_seniority: str | None = None,
     confirm_live: bool = False,
-    access_token: str | None = None,
     graph_factory: Callable[..., Any] | None = None,
     settings: Settings | None = None,
     on_progress: Callable[[str], None] | None = None,
+    usage_tracker: SharedLiveUsageTracker | None = None,
 ) -> dict[str, Any]:
     """Start a new hiring research workflow on a fresh thread ID (never on reruns)."""
     clean_req = (raw_request or "").strip()
@@ -1165,13 +1176,14 @@ def execute_research_action(
         return {}
 
     runtime_settings = settings or session_state.get("settings_snapshot") or load_settings()
+    tracker = usage_tracker or get_shared_live_usage_tracker()
 
     live_authorized = False
     if mode == MODE_LIVE_RESEARCH:
         ok, err_msg = authorize_live_execution(
             runtime_settings,
             confirm_live=confirm_live,
-            access_token=access_token,
+            usage_tracker=tracker,
         )
         if not ok:
             session_state["pending_interrupt"] = None
@@ -1189,10 +1201,17 @@ def execute_research_action(
         session_state,
         clear_chat=(prior_mode == MODE_SAVED_LIVE),
     )
+    if live_authorized and runtime_settings.is_shared_live_cap_enabled():
+        ok_slot, slot_err, _ = tracker.acquire_run_slot(runtime_settings, thread_id=new_tid)
+        if not ok_slot:
+            _clear_live_auth(session_state)
+            session_state["execution_status"] = "blocked"
+            session_state["error_message"] = redact_secrets(
+                slot_err or "Shared server-wide live research limit reached.", runtime_settings
+            )
+            return {}
     if live_authorized:
         session_state["_live_thread_authorized"] = True
-        if access_token is not None:
-            session_state["live_access_token"] = access_token
     msgs = list(session_state.get("chat_messages") or [])
     msgs.append({"role": "user", "kind": "text", "content": clean_req})
     session_state["chat_messages"] = msgs
@@ -1205,7 +1224,7 @@ def execute_research_action(
             settings=runtime_settings,
             graph_factory=graph_factory,
             allow_live_execution=live_authorized,
-            live_access_token=access_token if live_authorized else None,
+            usage_tracker=tracker,
         )
         if proxy is not None:
             proxy.reset()
@@ -1272,10 +1291,12 @@ def _resume_thread_action(
     graph_factory: Callable[..., Any] | None = None,
     settings: Settings | None = None,
     on_progress: Callable[[str], None] | None = None,
+    usage_tracker: SharedLiveUsageTracker | None = None,
 ) -> dict[str, Any]:
     mode = str(session_state.get("active_mode") or MODE_OFFLINE_DEMO)
     tid = str(session_state["active_thread_id"])
     runtime_settings = settings or session_state.get("settings_snapshot") or load_settings()
+    tracker = usage_tracker or get_shared_live_usage_tracker()
     is_fixture = mode == MODE_OFFLINE_DEMO
 
     live_authorized = False
@@ -1291,7 +1312,8 @@ def _resume_thread_action(
         ok, err_msg = authorize_live_execution(
             runtime_settings,
             confirm_live=True,
-            access_token=session_state.get("live_access_token"),
+            thread_id=tid,
+            usage_tracker=tracker,
         )
         if not ok:
             session_state["execution_status"] = "blocked"
@@ -1313,7 +1335,7 @@ def _resume_thread_action(
             settings=runtime_settings,
             graph_factory=graph_factory,
             allow_live_execution=live_authorized,
-            live_access_token=session_state.get("live_access_token") if live_authorized else None,
+            usage_tracker=tracker,
         )
         if proxy is not None:
             proxy.reset()

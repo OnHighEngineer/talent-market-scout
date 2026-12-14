@@ -11,7 +11,7 @@ from typing import Any
 import httpx
 from langchain_core.tools import BaseTool, tool
 
-from talent_scout.config import Settings, redact_secrets
+from talent_scout.config import ServerUsageLimitError, Settings, redact_secrets
 from talent_scout.schemas import (
     COUNTRY_DEFAULT_CURRENCY,
     AdzunaSearchInput,
@@ -31,19 +31,34 @@ class HttpBudgetExceededError(RuntimeError):
 
 @dataclass
 class HttpBudgetTracker:
-    """Counts every outbound HTTP attempt prior to execution."""
+    """Counts every outbound HTTP attempt prior to execution, respecting optional shared server caps."""
 
     max_requests: int
     used: int = 0
+    shared_remaining_fn: Callable[[], int] | None = field(default=None, repr=False)
+    on_before_consume: Callable[[], Any] | None = field(default=None, repr=False)
+    shared_exhausted: bool = field(default=False, repr=False)
 
     def remaining(self) -> int:
-        return max(0, self.max_requests - self.used)
+        per_run = max(0, self.max_requests - self.used)
+        if self.shared_remaining_fn is None:
+            return per_run
+        shared_left = max(0, int(self.shared_remaining_fn()))
+        if shared_left <= 0:
+            self.shared_exhausted = True
+        return min(per_run, shared_left)
 
     def consume(self) -> int:
         if self.used >= self.max_requests:
             raise HttpBudgetExceededError(
                 f"Per-run HTTP budget exhausted ({self.used}/{self.max_requests})."
             )
+        if self.on_before_consume is not None:
+            try:
+                self.on_before_consume()
+            except ServerUsageLimitError as exc:
+                self.shared_exhausted = True
+                raise HttpBudgetExceededError(str(exc)) from exc
         self.used += 1
         return self.used
 
