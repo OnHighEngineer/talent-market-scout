@@ -1,0 +1,514 @@
+{
+  "summary": "Recent hiring data for Mechanical Engineer roles in Austin shows active employer demand across 21 distinct companies. The market displays a disclosed median salary of $155,000 USD, with New Product Introduction (NPI) standing out as the most requested skill.",
+  "insights": [
+    {
+      "category": "demand",
+      "finding": "Acutronic leads active employers with 4 job postings.",
+      "confidence": "Medium",
+      "evidence_count": 4,
+      "denominator": 26,
+      "supporting_posting_ids": [
+        "5986751182",
+        "5972188394",
+        "5998477879",
+        "6000249488"
+      ],
+      "metric_identity": null,
+      "limitations": []
+    },
+    {
+      "category": "compensation",
+      "finding": "Disclosed salaries across analyzed postings have a median annual pay of $155,000 USD.",
+      "confidence": "Low",
+      "evidence_count": 9,
+      "denominator": 26,
+      "supporting_posting_ids": [
+        "6002260179",
+        "5987485892",
+        "6002043044",
+        "5992121415",
+        "5971314017",
+        "5999313590",
+        "5992461346",
+        "5974990780",
+        "5990879636"
+      ],
+      "metric_identity": null,
+      "limitations": [
+        "Excluded 17 predicted salary record(s) from disclosed pay statistics.",
+        "Provider salary quality notice (confidence=Low, sample=9/26): 1 record (5987485892) showed a >=4x provider min-max spread (USD 13,000-110,000; midpoint USD 61,500). Original values are preserved without filtering; rely on median and IQR."
+      ]
+    },
+    {
+      "category": "skills",
+      "finding": "New Product Introduction (NPI) is the top requested skill appearing in multiple postings.",
+      "confidence": "Medium",
+      "evidence_count": 4,
+      "denominator": 26,
+      "supporting_posting_ids": [
+        "5986751182",
+        "5972188394",
+        "5998477879",
+        "6000249488"
+      ],
+      "metric_identity": "New Product Introduction (NPI)",
+      "limitations": []
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Mechanical Engineer",
+    "salary_band": "USD 119,998 - 167,500 annual (middle 50% P25-P75; median USD 155,000 across 9 usable disclosed postings)",
+    "top_skills": [
+      "New Product Introduction (NPI)",
+      "turbomachinery",
+      "Actuation",
+      "DfM",
+      "FEA"
+    ]
+  },
+  "hiring_outlook": "Competitive",
+  "outlook_reason": "Employer demand is distributed among 21 distinct companies in Austin, with balanced recent posting activity over the last 30 days. (Directional demand assessment; does not measure candidate supply.)",
+  "outlook_is_provisional": false,
+  "demand_metrics": {
+    "provider_reported_counts_by_query": [
+      {
+        "what": "Mechanical Engineer",
+        "where": "Austin",
+        "country_code": "us",
+        "max_days_old": 30,
+        "provider_reported_count": 319
+      }
+    ],
+    "raw_retrieved_count": 50,
+    "unique_relevant_count": 26,
+    "successfully_analyzed_count": 26,
+    "analysis_coverage_rate": 1.0,
+    "distinct_known_employers": 21,
+    "unknown_employer_count": 0,
+    "top_employers": [
+      {
+        "employer": "Acutronic",
+        "posting_count": 4,
+        "posting_ids": [
+          "5986751182",
+          "5972188394",
+          "5998477879",
+          "6000249488"
+        ]
+      },
+      {
+        "employer": "Apptronik",
+        "posting_count": 2,
+        "posting_ids": [
+          "5974989435",
+          "5991080420"
+        ]
+      },
+      {
+        "employer": "Stantec",
+        "posting_count": 2,
+        "posting_ids": [
+          "5979497520",
+          "5965555201"
+        ]
+      },
+      {
+        "employer": "9 Mothers",
+        "posting_count": 1,
+        "posting_ids": [
+          "5971314017"
+        ]
+      },
+      {
+        "employer": "Aeon",
+        "posting_count": 1,
+        "posting_ids": [
+          "5990464048"
+        ]
+      },
+      {
+        "employer": "Amazon",
+        "posting_count": 1,
+        "posting_ids": [
+          "5974990780"
+        ]
+      },
+      {
+        "employer": "Anthropic",
+        "posting_count": 1,
+        "posting_ids": [
+          "5997863363"
+        ]
+      },
+      {
+        "employer": "Applied Optoelectronics",
+        "posting_count": 1,
+        "posting_ids": [
+          "5998267239"
+        ]
+      },
+      {
+        "employer": "Approach Venture",
+        "posting_count": 1,
+        "posting_ids": [
+          "5999313590"
+        ]
+      },
+      {
+        "employer": "ASML",
+        "posting_count": 1,
+        "posting_ids": [
+          "5992461346"
+        ]
+      }
+    ],
+    "recency_last_7_days": 10,
+    "recency_8_to_30_days": 14,
+    "recency_over_30_days": 2,
+    "valid_date_count": 26,
+    "missing_or_invalid_date_count": 0,
+    "oldest_posting_date": "2026-11-13T04:24:56Z",
+    "newest_posting_date": "2026-12-13T03:40:57Z",
+    "reference_utc": "2026-12-13T11:22:28Z"
+  },
+  "compensation_metrics": {
+    "total_relevant_postings": 26,
+    "disclosed_count": 9,
+    "predicted_count": 17,
+    "unknown_provenance_count": 0,
+    "missing_salary_count": 0,
+    "invalid_salary_count": 0,
+    "incompatible_currency_or_period_count": 0,
+    "usable_disclosed_count": 9,
+    "disclosure_rate": 0.3462,
+    "usable_coverage_rate": 0.3462,
+    "target_currency": "USD",
+    "target_period": "annual",
+    "median_annual": 155000.0,
+    "p25_annual": 119998.0,
+    "p75_annual": 167500.0,
+    "min_annual": 61500.0,
+    "max_annual": 185400.0,
+    "percentile_method": "inclusive_linear_interpolation",
+    "range_aggregation_method": "midpoint_of_min_max_and_single_endpoint_as_point",
+    "hourly_annualization_hours": 2080,
+    "supporting_posting_ids": [
+      "6002260179",
+      "5987485892",
+      "6002043044",
+      "5992121415",
+      "5971314017",
+      "5999313590",
+      "5992461346",
+      "5974990780",
+      "5990879636"
+    ],
+    "salary_recommendation_available": true,
+    "confidence": "Low",
+    "limitations": [
+      "Excluded 17 predicted salary record(s) from disclosed pay statistics.",
+      "Provider salary quality notice (confidence=Low, sample=9/26): 1 record (5987485892) showed a >=4x provider min-max spread (USD 13,000-110,000; midpoint USD 61,500). Original values are preserved without filtering; rely on median and IQR."
+    ]
+  },
+  "skill_metrics": {
+    "denominator_analyzed_count": 26,
+    "total_relevant_postings": 26,
+    "failed_or_missing_postings": 0,
+    "skills": [
+      {
+        "skill": "New Product Introduction (NPI)",
+        "posting_count": 4,
+        "percentage_of_analyzed": 15.4,
+        "supporting_posting_ids": [
+          "5986751182",
+          "5972188394",
+          "5998477879",
+          "6000249488"
+        ]
+      },
+      {
+        "skill": "turbomachinery",
+        "posting_count": 2,
+        "percentage_of_analyzed": 7.7,
+        "supporting_posting_ids": [
+          "5998477879",
+          "6000249488"
+        ]
+      },
+      {
+        "skill": "Actuation",
+        "posting_count": 1,
+        "percentage_of_analyzed": 3.8,
+        "supporting_posting_ids": [
+          "5990464048"
+        ]
+      },
+      {
+        "skill": "DfM",
+        "posting_count": 1,
+        "percentage_of_analyzed": 3.8,
+        "supporting_posting_ids": [
+          "5995393791"
+        ]
+      },
+      {
+        "skill": "FEA",
+        "posting_count": 1,
+        "percentage_of_analyzed": 3.8,
+        "supporting_posting_ids": [
+          "5995393791"
+        ]
+      },
+      {
+        "skill": "HVAC",
+        "posting_count": 1,
+        "percentage_of_analyzed": 3.8,
+        "supporting_posting_ids": [
+          "6002260179"
+        ]
+      },
+      {
+        "skill": "Mechanical Integration",
+        "posting_count": 1,
+        "percentage_of_analyzed": 3.8,
+        "supporting_posting_ids": [
+          "5990879636"
+        ]
+      },
+      {
+        "skill": "Mechanical system engineering design",
+        "posting_count": 1,
+        "percentage_of_analyzed": 3.8,
+        "supporting_posting_ids": [
+          "6002043044"
+        ]
+      },
+      {
+        "skill": "Mechanisms",
+        "posting_count": 1,
+        "percentage_of_analyzed": 3.8,
+        "supporting_posting_ids": [
+          "5971314017"
+        ]
+      },
+      {
+        "skill": "MEP",
+        "posting_count": 1,
+        "percentage_of_analyzed": 3.8,
+        "supporting_posting_ids": [
+          "6002260179"
+        ]
+      },
+      {
+        "skill": "Precision Motion",
+        "posting_count": 1,
+        "percentage_of_analyzed": 3.8,
+        "supporting_posting_ids": [
+          "5999313590"
+        ]
+      },
+      {
+        "skill": "Structural Analysis",
+        "posting_count": 1,
+        "percentage_of_analyzed": 3.8,
+        "supporting_posting_ids": [
+          "5995738521"
+        ]
+      },
+      {
+        "skill": "Vehicle Accident Reconstruction",
+        "posting_count": 1,
+        "percentage_of_analyzed": 3.8,
+        "supporting_posting_ids": [
+          "5994906222"
+        ]
+      }
+    ],
+    "rejected_unverified_mentions": 0,
+    "confidence": "Medium"
+  },
+  "run_notes": {
+    "original_request": "Engineer, Texas",
+    "clarification_history": [
+      {
+        "round": "1",
+        "questions": "What specific type of engineer are you looking for (e.g., Software Engineer, Mechanical Engineer)? | Which city or specific metro area in Texas would you like to target?",
+        "answer": "Mechanical Engineer, Austin only"
+      }
+    ],
+    "search_attempts": [
+      {
+        "round_index": 1,
+        "what": "Mechanical Engineer",
+        "where": "Austin",
+        "country_code": "us",
+        "page": 1,
+        "results_per_page": 50,
+        "max_days_old": 30,
+        "http_attempts_charged": 1,
+        "raw_returned": 50,
+        "total_reported_count": 319,
+        "status_code": 200,
+        "error": null
+      }
+    ],
+    "raw_retrieved_count": 50,
+    "unique_relevant_count": 26,
+    "successfully_analyzed_count": 26,
+    "http_requests_used": 1,
+    "actual_http_requests": 1,
+    "simulated_http_requests": 0,
+    "retrieval_status": "limited_evidence",
+    "stop_reason": "http_budget_exhausted",
+    "budget_limited": true,
+    "salary_coverage_summary": "disclosed=9/26 (34.6%), usable=9 (34.6%), predicted_excluded=17, unknown_excluded=0",
+    "assumptions": [
+      "Hourly pay explicitly identified as full-time is annualized using 2080 hours/year.",
+      "Monthly pay is annualized by multiplying by 12; unestablished pay periods are excluded.",
+      "Salary ranges are summarized using min/max midpoints; one-sided ranges use the provided endpoint.",
+      "Percentiles use inclusive linear interpolation; confidence reflects evidence strength, not probability.",
+      "Deterministically validated and re-rendered offline from preserved Phase 3 live execution artifacts; 0 new Gemini or Adzuna API calls executed."
+    ],
+    "errors_and_limitations": [
+      "Retrieval stopped because the HTTP budget (1 request(s)) was exhausted with 26 relevant posting(s).",
+      "Excluded 17 predicted salary record(s) from disclosed pay statistics.",
+      "Job descriptions are limited to <=500-character provider snippets; unmentioned skills may appear later in full job ads.",
+      "Job postings reflect retrieved employer demand sample only, not total market volume, candidate supply, or actual time-to-hire.",
+      "Provider salary quality notice (confidence=Low, sample=9/26): 1 record (5987485892) showed a >=4x provider min-max spread (USD 13,000-110,000; midpoint USD 61,500). Original values are preserved without filtering; rely on median and IQR."
+    ],
+    "provider_attribution": "Job data provided by Adzuna (https://www.adzuna.com). Predicted salary estimates powered by Adzuna Jobsworth where flagged.",
+    "is_synthetic_fixture": false
+  },
+  "source_urls": [
+    {
+      "posting_id": "6002260179",
+      "title": "Mechanical Engineer",
+      "redirect_url": "https://www.adzuna.com/land/ad/6002260179?se=xF1tduf28RGcAfCyj9Z6Fg&utm_medium=api&utm_source=[REDACTED]&v=DD09C2A1DA46B7460EE7C0CC8DAABE2B630D1AC7"
+    },
+    {
+      "posting_id": "5979574805",
+      "title": "Mechanical Engineer",
+      "redirect_url": "https://www.adzuna.com/details/5979574805?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5979497520",
+      "title": "Mechanical Engineer",
+      "redirect_url": "https://www.adzuna.com/details/5979497520?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5987485892",
+      "title": "Mechanical Engineer",
+      "redirect_url": "https://www.adzuna.com/details/5987485892?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "6002043044",
+      "title": "Mechanical Engineer",
+      "redirect_url": "https://www.adzuna.com/details/6002043044?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5997863363",
+      "title": "Mechanical Engineer",
+      "redirect_url": "https://www.adzuna.com/details/5997863363?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5986751182",
+      "title": "Mechanical Engineer II",
+      "redirect_url": "https://www.adzuna.com/details/5986751182?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5972188394",
+      "title": "Mechanical Engineer III",
+      "redirect_url": "https://www.adzuna.com/details/5972188394?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5964399746",
+      "title": "Senior Mechanical Engineer",
+      "redirect_url": "https://www.adzuna.com/details/5964399746?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5965555201",
+      "title": "Senior Mechanical Engineer",
+      "redirect_url": "https://www.adzuna.com/details/5965555201?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5995393791",
+      "title": "Plastic Mechanical Engineer (DfM)",
+      "redirect_url": "https://www.adzuna.com/details/5995393791?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5974989435",
+      "title": "Staff Mechanical Engineer – Torso",
+      "redirect_url": "https://www.adzuna.com/land/ad/5974989435?se=xF1tduf28RGcAfCyj9Z6Fg&utm_medium=api&utm_source=[REDACTED]&v=D39F23F5EAEFE802C302EC0F7993935176DE147E"
+    },
+    {
+      "posting_id": "5994906222",
+      "title": "Mechanical Engineer, Vehicle Accident Reconstruction",
+      "redirect_url": "https://www.adzuna.com/details/5994906222?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5990464048",
+      "title": "Senior Mechanical Engineer – Actuation (2nd)",
+      "redirect_url": "https://www.adzuna.com/details/5990464048?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5992121415",
+      "title": "Staff Mechanical Engineer - Custom Manufacturing Equipment",
+      "redirect_url": "https://www.adzuna.com/details/5992121415?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5971314017",
+      "title": "Senior Mechanical Design Engineer, Mechanisms",
+      "redirect_url": "https://www.adzuna.com/details/5971314017?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5999313590",
+      "title": "Founding Mechanical Engineer - Precision Motion & X-Ray Systems",
+      "redirect_url": "https://www.adzuna.com/details/5999313590?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5991080420",
+      "title": "Staff Mechanical Engineer - Robot Hand Structures Tech Lead",
+      "redirect_url": "https://www.adzuna.com/land/ad/5991080420?se=xF1tduf28RGcAfCyj9Z6Fg&utm_medium=api&utm_source=[REDACTED]&v=795DA939AEA28E6EC61F645F8ADC4E9BEFEB6C0D"
+    },
+    {
+      "posting_id": "5995738521",
+      "title": "Senior Mechanical Engineer – Structural Analysis (Fans & Rotating Equipment)",
+      "redirect_url": "https://www.adzuna.com/details/5995738521?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5992461346",
+      "title": "Mechanical Install Engineer - EUV",
+      "redirect_url": "https://www.adzuna.com/details/5992461346?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5998477879",
+      "title": "Systems and Mechanical Design Engineer II",
+      "redirect_url": "https://www.adzuna.com/details/5998477879?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "6000249488",
+      "title": "Systems and Mechanical Design Engineer III",
+      "redirect_url": "https://www.adzuna.com/details/6000249488?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5964302860",
+      "title": "Senior Mechanical Design Engineer - Robotics & Automation",
+      "redirect_url": "https://www.adzuna.com/details/5964302860?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5998267239",
+      "title": "Production Engineer - Mechanical/Robotic",
+      "redirect_url": "https://www.adzuna.com/details/5998267239?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5974990780",
+      "title": "Sr. Mechanical Product Engineer, Data Center Eng, MPS",
+      "redirect_url": "https://www.adzuna.com/land/ad/5974990780?se=xF1tduf28RGcAfCyj9Z6Fg&utm_medium=api&utm_source=[REDACTED]&v=04792B6C1B61BC8D6E671DAFE1CCB34669618925"
+    },
+    {
+      "posting_id": "5990879636",
+      "title": "Principal Mechanical Integration Engineer – DCI Pipes, Frames and Structures (REMOTE)",
+      "redirect_url": "https://www.adzuna.com/details/5990879636?utm_medium=api&utm_source=[REDACTED]"
+    }
+  ]
+}

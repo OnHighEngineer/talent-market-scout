@@ -1,0 +1,199 @@
+{
+  "sample": "ambiguous_request",
+  "raw_request": "Engineer, Texas",
+  "thread_id": "phase3-ambiguous_request-fcedefdd",
+  "model": "gemini-3.5-flash-lite",
+  "configuration_overrides": {
+    "TARGET_POSTINGS": 50,
+    "MAX_HTTP_REQUESTS_PER_RUN": 1,
+    "MAX_TOOL_CALLS_PER_ROUND": 1,
+    "MAX_PAGES_PER_TOOL_CALL": 1,
+    "MAX_HTTP_ATTEMPTS": 1
+  },
+  "executed_nodes": [
+    "intake_and_assess",
+    "human_clarify",
+    "intake_and_assess",
+    "plan_search",
+    "execute_search",
+    "filter_and_dedupe",
+    "analyze_batches",
+    "aggregate_metrics",
+    "write_brief"
+  ],
+  "interrupt_triggered": true,
+  "interrupt_questions": [
+    "What specific type of engineer are you looking for (e.g., Software Engineer, Mechanical Engineer)?",
+    "Which city or specific metro area in Texas would you like to target?"
+  ],
+  "clarification_history": [
+    {
+      "round": "1",
+      "questions": "What specific type of engineer are you looking for (e.g., Software Engineer, Mechanical Engineer)? | Which city or specific metro area in Texas would you like to target?",
+      "answer": "Mechanical Engineer, Austin only"
+    }
+  ],
+  "clarification_count": 1,
+  "request_status": "clear",
+  "parsed_request": {
+    "role": "Mechanical Engineer",
+    "discipline": "Engineering",
+    "location": "Austin",
+    "country_code": "us",
+    "seniority": null,
+    "work_mode": "unspecified",
+    "currency": "USD",
+    "timeframe_days": 30
+  },
+  "search_plan": {
+    "primary_role": "Mechanical Engineer",
+    "title_variants": [
+      "Mechanical Engineer",
+      "Mechanical Design Engineer",
+      "Product Engineer",
+      "R&D Mechanical Engineer"
+    ],
+    "country_code": "us",
+    "location": "Austin",
+    "seniority": null,
+    "max_days_old": 30,
+    "target_postings": 50,
+    "rationale": "Initial search for Mechanical Engineer in Austin, US within the last 30 days using standard compatible title variants for engineering."
+  },
+  "search_attempts": [
+    {
+      "round_index": 1,
+      "what": "Mechanical Engineer",
+      "where": "Austin",
+      "country_code": "us",
+      "page": 1,
+      "results_per_page": 50,
+      "max_days_old": 30,
+      "http_attempts_charged": 1,
+      "raw_returned": 50,
+      "total_reported_count": 319,
+      "status_code": 200,
+      "error": null
+    }
+  ],
+  "filter_stats": {
+    "raw_count": 50,
+    "duplicate_count": 0,
+    "irrelevant_count": 24,
+    "relevant_count": 26
+  },
+  "http_requests_used": 1,
+  "adzuna_calls_sent": 1,
+  "llm_calls_consumed": {
+    "total": 7,
+    "structured": 6,
+    "tool_calling": 1,
+    "durations_seconds": [
+      {
+        "kind": "structured",
+        "schema": "IntakeAssessment",
+        "seconds": 1.32
+      },
+      {
+        "kind": "structured",
+        "schema": "IntakeAssessment",
+        "seconds": 1.799
+      },
+      {
+        "kind": "structured",
+        "schema": "SearchPlan",
+        "seconds": 0.918
+      },
+      {
+        "kind": "bind_tools",
+        "schema": "AIMessage",
+        "seconds": 0.921
+      },
+      {
+        "kind": "structured",
+        "schema": "BatchExtractionResult",
+        "seconds": 5.591
+      },
+      {
+        "kind": "structured",
+        "schema": "BatchExtractionResult",
+        "seconds": 1.337
+      },
+      {
+        "kind": "structured",
+        "schema": "BriefDraft",
+        "seconds": 2.83
+      }
+    ]
+  },
+  "token_usage": {
+    "callback_usage_metadata": {
+      "gemini-3.5-flash-lite": {
+        "input_tokens": 7566,
+        "input_token_details": {
+          "cache_read": 0
+        },
+        "output_tokens": 3354,
+        "total_tokens": 10920
+      }
+    },
+    "tool_call_usage_metadata": [
+      {
+        "input_tokens": 465,
+        "output_tokens": 56,
+        "total_tokens": 521,
+        "input_token_details": {
+          "cache_read": 0
+        }
+      }
+    ]
+  },
+  "duration_seconds": 17.32,
+  "stop_reason": "http_budget_exhausted",
+  "retrieval_status": "limited_evidence",
+  "batch_analysis_summary": {
+    "total_postings": 26,
+    "analyzed_count": 26,
+    "failed_count": 0,
+    "missing_count": 0,
+    "coverage_rate": 1.0,
+    "rejected_unsupported_skills": 0,
+    "batches": [
+      {
+        "batch_index": 0,
+        "status": "succeeded",
+        "analyzed_count": 25,
+        "rejected_unknown_ids": [],
+        "duplicate_ids": [],
+        "rejected_unsupported_skills": 0,
+        "error": null
+      },
+      {
+        "batch_index": 1,
+        "status": "succeeded",
+        "analyzed_count": 1,
+        "rejected_unknown_ids": [],
+        "duplicate_ids": [],
+        "rejected_unsupported_skills": 0,
+        "error": null
+      }
+    ]
+  },
+  "run_notes": [
+    "Phase 3 quota overrides active for this sample: TARGET_POSTINGS=50, MAX_HTTP_REQUESTS_PER_RUN=1, MAX_TOOL_CALLS_PER_ROUND=1, MAX_PAGES_PER_TOOL_CALL=1, MAX_HTTP_ATTEMPTS=1.",
+    "Clarification requested (2 question(s)).",
+    "Intake confirmed clear role and geography.",
+    "Planned search round 1: variants=['Mechanical Engineer', 'Mechanical Design Engineer', 'Product Engineer', 'R&D Mechanical Engineer'], where='Austin', country=us, max_days_old=30.",
+    "Search round 1: 50 raw posting(s), HTTP used 1/1.",
+    "Filtered 50 raw -> 26 cumulative relevant (+0 dupes, +24 irrelevant).",
+    "Analyzed 26/26 relevant postings across 2 sequential batch(es) (batch_size=25, failed=0, missing=0).",
+    "Aggregated metrics: 26 relevant postings, 9 usable disclosed salaries (Low confidence), 13 normalized skills.",
+    "Generated MarketBrief (outlook=Competitive, provisional=False)."
+  ],
+  "errors": [],
+  "offline_rerender_provenance": {
+    "rerendered_from_live_timestamp_utc": "2026-12-13T11:22:28Z",
+    "new_api_calls_consumed": 0,
+    "note": "Deterministically validated and re-rendered offline from preserved Phase 3 live execution artifacts; 0 new Gemini or Adzuna API calls executed."
+  }
+}

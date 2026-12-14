@@ -1,0 +1,181 @@
+{
+  "sample": "clear_request",
+  "raw_request": "Data Analyst, Bangalore",
+  "thread_id": "phase3-clear_request-55be5dee",
+  "model": "gemini-3.5-flash-lite",
+  "configuration_overrides": {
+    "TARGET_POSTINGS": 50,
+    "MAX_HTTP_REQUESTS_PER_RUN": 1,
+    "MAX_TOOL_CALLS_PER_ROUND": 1,
+    "MAX_PAGES_PER_TOOL_CALL": 1,
+    "MAX_HTTP_ATTEMPTS": 1
+  },
+  "executed_nodes": [
+    "intake_and_assess",
+    "plan_search",
+    "execute_search",
+    "filter_and_dedupe",
+    "analyze_batches",
+    "aggregate_metrics",
+    "write_brief"
+  ],
+  "interrupt_triggered": false,
+  "interrupt_questions": [],
+  "clarification_history": [],
+  "clarification_count": 0,
+  "request_status": "clear",
+  "parsed_request": {
+    "role": "Data Analyst",
+    "discipline": "Data",
+    "location": "Bangalore",
+    "country_code": "in",
+    "seniority": null,
+    "work_mode": "unspecified",
+    "currency": "INR",
+    "timeframe_days": 30
+  },
+  "search_plan": {
+    "primary_role": "Data Analyst",
+    "title_variants": [
+      "Data Analyst",
+      "Business Intelligence Analyst",
+      "Data Analytics Specialist"
+    ],
+    "country_code": "in",
+    "location": "Bangalore",
+    "seniority": null,
+    "max_days_old": 30,
+    "target_postings": 50,
+    "rationale": "Initial search for Data Analyst roles in Bangalore without seniority restrictions within the last 30 days."
+  },
+  "search_attempts": [
+    {
+      "round_index": 1,
+      "what": "Data Analyst",
+      "where": "Bangalore",
+      "country_code": "in",
+      "page": 1,
+      "results_per_page": 50,
+      "max_days_old": 30,
+      "http_attempts_charged": 1,
+      "raw_returned": 50,
+      "total_reported_count": 201,
+      "status_code": 200,
+      "error": null
+    }
+  ],
+  "filter_stats": {
+    "raw_count": 50,
+    "duplicate_count": 0,
+    "irrelevant_count": 0,
+    "relevant_count": 50
+  },
+  "http_requests_used": 1,
+  "adzuna_calls_sent": 1,
+  "llm_calls_consumed": {
+    "total": 6,
+    "structured": 5,
+    "tool_calling": 1,
+    "durations_seconds": [
+      {
+        "kind": "structured",
+        "schema": "IntakeAssessment",
+        "seconds": 3.158
+      },
+      {
+        "kind": "structured",
+        "schema": "SearchPlan",
+        "seconds": 1.344
+      },
+      {
+        "kind": "bind_tools",
+        "schema": "AIMessage",
+        "seconds": 1.18
+      },
+      {
+        "kind": "structured",
+        "schema": "BatchExtractionResult",
+        "seconds": 8.426
+      },
+      {
+        "kind": "structured",
+        "schema": "BatchExtractionResult",
+        "seconds": 6.331
+      },
+      {
+        "kind": "structured",
+        "schema": "BriefDraft",
+        "seconds": 3.29
+      }
+    ]
+  },
+  "token_usage": {
+    "callback_usage_metadata": {
+      "gemini-3.5-flash-lite": {
+        "input_tokens": 12113,
+        "output_tokens": 6346,
+        "input_token_details": {
+          "cache_read": 0
+        },
+        "total_tokens": 18459
+      }
+    },
+    "tool_call_usage_metadata": [
+      {
+        "input_tokens": 456,
+        "output_tokens": 57,
+        "total_tokens": 513,
+        "input_token_details": {
+          "cache_read": 0
+        }
+      }
+    ]
+  },
+  "duration_seconds": 28.98,
+  "stop_reason": "sufficient_relevant_postings",
+  "retrieval_status": "completed",
+  "batch_analysis_summary": {
+    "total_postings": 50,
+    "analyzed_count": 50,
+    "failed_count": 0,
+    "missing_count": 0,
+    "coverage_rate": 1.0,
+    "rejected_unsupported_skills": 4,
+    "batches": [
+      {
+        "batch_index": 0,
+        "status": "succeeded",
+        "analyzed_count": 25,
+        "rejected_unknown_ids": [],
+        "duplicate_ids": [],
+        "rejected_unsupported_skills": 0,
+        "error": null
+      },
+      {
+        "batch_index": 1,
+        "status": "succeeded",
+        "analyzed_count": 25,
+        "rejected_unknown_ids": [],
+        "duplicate_ids": [],
+        "rejected_unsupported_skills": 4,
+        "error": null
+      }
+    ]
+  },
+  "run_notes": [
+    "Phase 3 quota overrides active for this sample: TARGET_POSTINGS=50, MAX_HTTP_REQUESTS_PER_RUN=1, MAX_TOOL_CALLS_PER_ROUND=1, MAX_PAGES_PER_TOOL_CALL=1, MAX_HTTP_ATTEMPTS=1.",
+    "Intake confirmed clear role and geography.",
+    "Planned search round 1: variants=['Data Analyst', 'Business Intelligence Analyst', 'Data Analytics Specialist'], where='Bangalore', country=in, max_days_old=30.",
+    "Search round 1: 50 raw posting(s), HTTP used 1/1.",
+    "Filtered 50 raw -> 50 cumulative relevant (+0 dupes, +0 irrelevant).",
+    "Analyzed 50/50 relevant postings across 2 sequential batch(es) (batch_size=25, failed=0, missing=0).",
+    "Aggregated metrics: 50 relevant postings, 5 usable disclosed salaries (Low confidence), 41 normalized skills.",
+    "Generated MarketBrief (outlook=Competitive, provisional=False)."
+  ],
+  "errors": [],
+  "offline_rerender_provenance": {
+    "rerendered_from_live_timestamp_utc": "2026-12-13T11:21:28Z",
+    "new_api_calls_consumed": 0,
+    "note": "Deterministically validated and re-rendered offline from preserved Phase 3 live execution artifacts; 0 new Gemini or Adzuna API calls executed."
+  }
+}

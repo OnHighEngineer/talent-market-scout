@@ -1,0 +1,866 @@
+{
+  "summary": "Employer demand for Data Analyst roles in Bangalore shows active recruitment across 44 distinct known employers. Based on a sample of 50 analyzed postings, key skill requirements center around Data Analytics, Business Intelligence, and SQL.",
+  "insights": [
+    {
+      "category": "demand",
+      "finding": "Active hiring is led by employers such as Eurofins GSC IT DC, Cisco, and Euromonitor.",
+      "confidence": "High",
+      "evidence_count": 9,
+      "denominator": 50,
+      "supporting_posting_ids": [
+        "5969568911",
+        "5988869393",
+        "5988869388",
+        "6001461608",
+        "6002218969",
+        "5986177203",
+        "5993356835",
+        "5983734064",
+        "5996767200"
+      ],
+      "metric_identity": null,
+      "limitations": []
+    },
+    {
+      "category": "compensation",
+      "finding": "Salary disclosures indicate a median annual salary of 1450000 INR based on available data.",
+      "confidence": "Low",
+      "evidence_count": 5,
+      "denominator": 50,
+      "supporting_posting_ids": [
+        "5987233012",
+        "5997996462",
+        "5964494066",
+        "5967974292",
+        "5993596793"
+      ],
+      "metric_identity": null,
+      "limitations": []
+    },
+    {
+      "category": "skills",
+      "finding": "Data Analytics, Business Intelligence, Data science, and SQL are among the most frequently requested technical proficiencies.",
+      "confidence": "Medium",
+      "evidence_count": 14,
+      "denominator": 50,
+      "supporting_posting_ids": [
+        "6000805227",
+        "5988869393",
+        "5986177203",
+        "5988869388",
+        "5993356835",
+        "5982300432",
+        "6002220974",
+        "5996252513",
+        "5964494066",
+        "5975254354",
+        "5965395340",
+        "5983734064",
+        "5996767200",
+        "5993596793"
+      ],
+      "metric_identity": "Data Analytics, Business Intelligence, Data science, SQL",
+      "limitations": []
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Data Analyst",
+    "salary_band": "INR 1,100,000 - 1,600,000 annual (middle 50% P25-P75; median INR 1,450,000 across 5 usable disclosed postings)",
+    "top_skills": [
+      "Data Analytics",
+      "Business Intelligence",
+      "Data science",
+      "SQL"
+    ]
+  },
+  "hiring_outlook": "Competitive",
+  "outlook_reason": "With 44 distinct employers vying for talent across 50 analyzed postings in Bangalore, competition for qualified Data Analysts is active. (Directional demand assessment; does not measure candidate supply.)",
+  "outlook_is_provisional": false,
+  "demand_metrics": {
+    "provider_reported_counts_by_query": [
+      {
+        "what": "Data Analyst",
+        "where": "Bangalore",
+        "country_code": "in",
+        "max_days_old": 30,
+        "provider_reported_count": 201
+      }
+    ],
+    "raw_retrieved_count": 50,
+    "unique_relevant_count": 50,
+    "successfully_analyzed_count": 50,
+    "analysis_coverage_rate": 1.0,
+    "distinct_known_employers": 44,
+    "unknown_employer_count": 0,
+    "top_employers": [
+      {
+        "employer": "Eurofins GSC IT DC",
+        "posting_count": 3,
+        "posting_ids": [
+          "5969568911",
+          "5988869393",
+          "5988869388"
+        ]
+      },
+      {
+        "employer": "Cisco",
+        "posting_count": 2,
+        "posting_ids": [
+          "6001461608",
+          "6002218969"
+        ]
+      },
+      {
+        "employer": "Euromonitor",
+        "posting_count": 2,
+        "posting_ids": [
+          "5986177203",
+          "5993356835"
+        ]
+      },
+      {
+        "employer": "Smiths Detection",
+        "posting_count": 2,
+        "posting_ids": [
+          "5983734064",
+          "5996767200"
+        ]
+      },
+      {
+        "employer": "Target",
+        "posting_count": 2,
+        "posting_ids": [
+          "6002220974",
+          "5987462482"
+        ]
+      },
+      {
+        "employer": "3M",
+        "posting_count": 1,
+        "posting_ids": [
+          "5972595057"
+        ]
+      },
+      {
+        "employer": "7-Eleven Global Solution Center – India",
+        "posting_count": 1,
+        "posting_ids": [
+          "5994548741"
+        ]
+      },
+      {
+        "employer": "Acme Services Private Limited",
+        "posting_count": 1,
+        "posting_ids": [
+          "5993596793"
+        ]
+      },
+      {
+        "employer": "Aditi Tech Consulting Private Limited",
+        "posting_count": 1,
+        "posting_ids": [
+          "5972408749"
+        ]
+      },
+      {
+        "employer": "ascendion",
+        "posting_count": 1,
+        "posting_ids": [
+          "5987239980"
+        ]
+      }
+    ],
+    "recency_last_7_days": 18,
+    "recency_8_to_30_days": 32,
+    "recency_over_30_days": 0,
+    "valid_date_count": 50,
+    "missing_or_invalid_date_count": 0,
+    "oldest_posting_date": "2026-11-13T18:33:17Z",
+    "newest_posting_date": "2026-12-13T12:48:43Z",
+    "reference_utc": "2026-12-13T11:21:28Z"
+  },
+  "compensation_metrics": {
+    "total_relevant_postings": 50,
+    "disclosed_count": 5,
+    "predicted_count": 0,
+    "unknown_provenance_count": 0,
+    "missing_salary_count": 45,
+    "invalid_salary_count": 0,
+    "incompatible_currency_or_period_count": 0,
+    "usable_disclosed_count": 5,
+    "disclosure_rate": 0.1,
+    "usable_coverage_rate": 0.1,
+    "target_currency": "INR",
+    "target_period": "annual",
+    "median_annual": 1450000.0,
+    "p25_annual": 1100000.0,
+    "p75_annual": 1600000.0,
+    "min_annual": 600000.0,
+    "max_annual": 1950000.0,
+    "percentile_method": "inclusive_linear_interpolation",
+    "range_aggregation_method": "midpoint_of_min_max_and_single_endpoint_as_point",
+    "hourly_annualization_hours": 2080,
+    "supporting_posting_ids": [
+      "5987233012",
+      "5997996462",
+      "5964494066",
+      "5967974292",
+      "5993596793"
+    ],
+    "salary_recommendation_available": true,
+    "confidence": "Low",
+    "limitations": []
+  },
+  "skill_metrics": {
+    "denominator_analyzed_count": 50,
+    "total_relevant_postings": 50,
+    "failed_or_missing_postings": 0,
+    "skills": [
+      {
+        "skill": "Data Analytics",
+        "posting_count": 5,
+        "percentage_of_analyzed": 10.0,
+        "supporting_posting_ids": [
+          "6000805227",
+          "5988869393",
+          "5986177203",
+          "5988869388",
+          "5993356835"
+        ]
+      },
+      {
+        "skill": "Business Intelligence",
+        "posting_count": 4,
+        "percentage_of_analyzed": 8.0,
+        "supporting_posting_ids": [
+          "5982300432",
+          "6002220974",
+          "5988869393",
+          "5988869388"
+        ]
+      },
+      {
+        "skill": "Data science",
+        "posting_count": 4,
+        "percentage_of_analyzed": 8.0,
+        "supporting_posting_ids": [
+          "5996252513",
+          "5964494066",
+          "5975254354",
+          "5965395340"
+        ]
+      },
+      {
+        "skill": "SQL",
+        "posting_count": 4,
+        "percentage_of_analyzed": 8.0,
+        "supporting_posting_ids": [
+          "5983734064",
+          "6000805227",
+          "5996767200",
+          "5993596793"
+        ]
+      },
+      {
+        "skill": "Application Development",
+        "posting_count": 2,
+        "percentage_of_analyzed": 4.0,
+        "supporting_posting_ids": [
+          "5988869393",
+          "5988869388"
+        ]
+      },
+      {
+        "skill": "Artificial Intelligence",
+        "posting_count": 2,
+        "percentage_of_analyzed": 4.0,
+        "supporting_posting_ids": [
+          "5988869393",
+          "5988869388"
+        ]
+      },
+      {
+        "skill": "Data Analysis",
+        "posting_count": 2,
+        "percentage_of_analyzed": 4.0,
+        "supporting_posting_ids": [
+          "5964494066",
+          "5975254354"
+        ]
+      },
+      {
+        "skill": "data modeling",
+        "posting_count": 2,
+        "percentage_of_analyzed": 4.0,
+        "supporting_posting_ids": [
+          "6000805227",
+          "5986479610"
+        ]
+      },
+      {
+        "skill": "Intelligent Automation",
+        "posting_count": 2,
+        "percentage_of_analyzed": 4.0,
+        "supporting_posting_ids": [
+          "5988869393",
+          "5988869388"
+        ]
+      },
+      {
+        "skill": "Power BI",
+        "posting_count": 2,
+        "percentage_of_analyzed": 4.0,
+        "supporting_posting_ids": [
+          "5983734064",
+          "5996767200"
+        ]
+      },
+      {
+        "skill": "Python",
+        "posting_count": 2,
+        "percentage_of_analyzed": 4.0,
+        "supporting_posting_ids": [
+          "6000805227",
+          "5993596793"
+        ]
+      },
+      {
+        "skill": "advanced analytics",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "6002220974"
+        ]
+      },
+      {
+        "skill": "AI-enabled analytics",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5985833675"
+        ]
+      },
+      {
+        "skill": "Automation",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "6000805227"
+        ]
+      },
+      {
+        "skill": "Azure Cloud",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5967974292"
+        ]
+      },
+      {
+        "skill": "Business Analysis",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5964494066"
+        ]
+      },
+      {
+        "skill": "Clinical Data Analysis",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5964494066"
+        ]
+      },
+      {
+        "skill": "Credit Risk",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "6000805227"
+        ]
+      },
+      {
+        "skill": "data engineering",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5996767200"
+        ]
+      },
+      {
+        "skill": "Data Governance",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5988271203"
+        ]
+      },
+      {
+        "skill": "Data Integration",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5983333533"
+        ]
+      },
+      {
+        "skill": "Data Management",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "6000805333"
+        ]
+      },
+      {
+        "skill": "data modelling",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5996767200"
+        ]
+      },
+      {
+        "skill": "data pipelines",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5997996462"
+        ]
+      },
+      {
+        "skill": "Data Visualization",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5986479610"
+        ]
+      },
+      {
+        "skill": "Databricks",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5972408749"
+        ]
+      },
+      {
+        "skill": "DAX",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5983734064"
+        ]
+      },
+      {
+        "skill": "ERP",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5969568911"
+        ]
+      },
+      {
+        "skill": "ETL/ELT",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5993596793"
+        ]
+      },
+      {
+        "skill": "LIMS",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5969568911"
+        ]
+      },
+      {
+        "skill": "PL/SQL",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "6000805227"
+        ]
+      },
+      {
+        "skill": "Power Query",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5983734064"
+        ]
+      },
+      {
+        "skill": "PySpark",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "6000805227"
+        ]
+      },
+      {
+        "skill": "relational databases",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5972370915"
+        ]
+      },
+      {
+        "skill": "Reporting & Analytics",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5996926719"
+        ]
+      },
+      {
+        "skill": "Risk Analytics",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "6000805227"
+        ]
+      },
+      {
+        "skill": "Salesforce",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5996255177"
+        ]
+      },
+      {
+        "skill": "SAP",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5972408749"
+        ]
+      },
+      {
+        "skill": "SAS",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "6000805227"
+        ]
+      },
+      {
+        "skill": "software engineering",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5987239980"
+        ]
+      },
+      {
+        "skill": "UPI",
+        "posting_count": 1,
+        "percentage_of_analyzed": 2.0,
+        "supporting_posting_ids": [
+          "5964774530"
+        ]
+      }
+    ],
+    "rejected_unverified_mentions": 4,
+    "confidence": "Medium"
+  },
+  "run_notes": {
+    "original_request": "Data Analyst, Bangalore",
+    "clarification_history": [],
+    "search_attempts": [
+      {
+        "round_index": 1,
+        "what": "Data Analyst",
+        "where": "Bangalore",
+        "country_code": "in",
+        "page": 1,
+        "results_per_page": 50,
+        "max_days_old": 30,
+        "http_attempts_charged": 1,
+        "raw_returned": 50,
+        "total_reported_count": 201,
+        "status_code": 200,
+        "error": null
+      }
+    ],
+    "raw_retrieved_count": 50,
+    "unique_relevant_count": 50,
+    "successfully_analyzed_count": 50,
+    "http_requests_used": 1,
+    "actual_http_requests": 1,
+    "simulated_http_requests": 0,
+    "retrieval_status": "completed",
+    "stop_reason": "sufficient_relevant_postings",
+    "budget_limited": false,
+    "salary_coverage_summary": "disclosed=5/50 (10.0%), usable=5 (10.0%), predicted_excluded=0, unknown_excluded=0",
+    "assumptions": [
+      "Hourly pay explicitly identified as full-time is annualized using 2080 hours/year.",
+      "Monthly pay is annualized by multiplying by 12; unestablished pay periods are excluded.",
+      "Salary ranges are summarized using min/max midpoints; one-sided ranges use the provided endpoint.",
+      "Percentiles use inclusive linear interpolation; confidence reflects evidence strength, not probability.",
+      "Deterministically validated and re-rendered offline from preserved Phase 3 live execution artifacts; 0 new Gemini or Adzuna API calls executed."
+    ],
+    "errors_and_limitations": [
+      "Job descriptions are limited to <=500-character provider snippets; unmentioned skills may appear later in full job ads.",
+      "Job postings reflect retrieved employer demand sample only, not total market volume, candidate supply, or actual time-to-hire."
+    ],
+    "provider_attribution": "Job data provided by Adzuna (https://www.adzuna.com). Predicted salary estimates powered by Adzuna Jobsworth where flagged.",
+    "is_synthetic_fixture": false
+  },
+  "source_urls": [
+    {
+      "posting_id": "5969568911",
+      "title": "Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5969568911?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5983734064",
+      "title": "Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5983734064?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5989783492",
+      "title": "Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5989783492?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5987239980",
+      "title": "Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5987239980?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5972370915",
+      "title": "Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5972370915?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5982300432",
+      "title": "Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5982300432?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5964774530",
+      "title": "Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5964774530?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "6000805227",
+      "title": "Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/6000805227?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "6002220974",
+      "title": "Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/6002220974?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "6001461608",
+      "title": "Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/6001461608?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "6002218969",
+      "title": "Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/6002218969?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5972408749",
+      "title": "Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5972408749?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5979238099",
+      "title": "Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5979238099?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5995666089",
+      "title": "Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5995666089?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "6000804540",
+      "title": "Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/6000804540?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5996767200",
+      "title": "Senior Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5996767200?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5987233012",
+      "title": "Sr. Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5987233012?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5988869393",
+      "title": "Senior Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5988869393?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5996252513",
+      "title": "Data Analyst II",
+      "redirect_url": "https://www.adzuna.in/details/5996252513?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5997996462",
+      "title": "Senior Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5997996462?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5991319463",
+      "title": "Data Analyst- Finance",
+      "redirect_url": "https://www.adzuna.in/details/5991319463?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5986177203",
+      "title": "(Senior) Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5986177203?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5970531286",
+      "title": "Senior Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5970531286?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5994548741",
+      "title": "Senior Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5994548741?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5973111570",
+      "title": "AI Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5973111570?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5990723811",
+      "title": "Senior Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5990723811?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5987462482",
+      "title": "Senior Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5987462482?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5964494066",
+      "title": "Clinical Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5964494066?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5983333533",
+      "title": "DATA ANALYST L3",
+      "redirect_url": "https://www.adzuna.in/details/5983333533?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "6000814523",
+      "title": "Sr. Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/6000814523?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "6000805333",
+      "title": "Clinical Data Analyst II",
+      "redirect_url": "https://www.adzuna.in/details/6000805333?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5975254354",
+      "title": "Blockchain Reference Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5975254354?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5964782207",
+      "title": "Finance and Strategy Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5964782207?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5988869388",
+      "title": "BI/Data Analyst - Power Platform",
+      "redirect_url": "https://www.adzuna.in/details/5988869388?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5993508417",
+      "title": "Data Analyst-IDI-CSR COE",
+      "redirect_url": "https://www.adzuna.in/details/5993508417?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "6001429083",
+      "title": "Senior Analyst/Associate - Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/6001429083?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5967974292",
+      "title": "Business Analyst Data Analyst JobID JC0015828",
+      "redirect_url": "https://www.adzuna.in/details/5967974292?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5996926719",
+      "title": "Lead, Digital Governance and IT Data Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5996926719?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5993596793",
+      "title": "Data Operation Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5993596793?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5972595057",
+      "title": "Data Analyst and Auditor Support - Environment Health and Safety",
+      "redirect_url": "https://www.adzuna.in/details/5972595057?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5970562569",
+      "title": "Data Science Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5970562569?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5987835937",
+      "title": "Data Management Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5987835937?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5986479610",
+      "title": "Data Visualization - Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5986479610?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5989786317",
+      "title": "Data Management Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5989786317?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5993356835",
+      "title": "Senior Data Analyst, Ingredients (6 Months Fixed Contract)",
+      "redirect_url": "https://www.adzuna.in/details/5993356835?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5996255177",
+      "title": "Salesforce Data & Reporting Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5996255177?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5988271203",
+      "title": "Senior Data Governance Analyst",
+      "redirect_url": "https://www.adzuna.in/details/5988271203?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5984919007",
+      "title": "Product Development Data Analyst and Client Reporting Specialist, Assistant Vice President",
+      "redirect_url": "https://www.adzuna.in/details/5984919007?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5985833675",
+      "title": "Data Science Analyst - Cigna Healthcare",
+      "redirect_url": "https://www.adzuna.in/details/5985833675?utm_medium=api&utm_source=[REDACTED]"
+    },
+    {
+      "posting_id": "5965395340",
+      "title": "Sr. Data Research Analyst II",
+      "redirect_url": "https://www.adzuna.in/details/5965395340?utm_medium=api&utm_source=[REDACTED]"
+    }
+  ]
+}
